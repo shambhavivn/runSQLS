@@ -1,0 +1,13 @@
+# Python files
+_pycache_/
+*.pyc
+
+# Dependencies
+venv/
+.venv/
+
+# Docker/Database Data (CRITICAL to ignore this)
+mysql_data/
+
+# VS Code settings
+.vscode/

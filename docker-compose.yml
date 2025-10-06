@@ -1,0 +1,47 @@
+version: '3.8'
+
+services:
+  db:
+    # Use the official MySQL image
+    image: mysql:8.0
+    container_name: runsqls_db
+    environment:
+      # These credentials are used in run_sqls.py
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_USER: user
+      MYSQL_PASSWORD: password
+      MYSQL_DATABASE: runsqls_db
+    ports:
+      # Map the MySQL port to the host (optional)
+      - "3306:3306"
+    volumes:
+      # Execute the setup script on first run
+      - ./database_setup.sql:/docker-entrypoint-initdb.d/init.sql
+      # Persist data
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  app:
+    # Build the image using the local Dockerfile
+    build: .
+    container_name: runsqls_app
+    ports:
+      # Map the FastAPI port to the host
+      - "8000:8000"
+    environment:
+      # Pass the DB credentials and host to the Python app
+      MYSQL_HOST: db # 'db' is the service name defined above
+      MYSQL_USER: user
+      MYSQL_PASSWORD: password
+      MYSQL_DATABASE: runsqls_db
+    # Wait for the database to be healthy before starting the app
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  mysql_data:
